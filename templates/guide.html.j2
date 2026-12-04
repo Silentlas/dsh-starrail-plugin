@@ -1,0 +1,68 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .role-box { margin-top: 12px; padding: 14px 16px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--line);
+    font-size: 14px; line-height: 1.7; color: #eef1f9; }
+  .g-section { margin-top: 22px; }
+  .g-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .g-item { padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: #dbe3f5; }
+  .g-empty { font-size: 12px; color: var(--ink-dim); }
+  .notice { margin-top: 22px; padding: 12px 16px; border-radius: 12px; font-size: 12px;
+    line-height: 1.6; color: #e6d9bd; background: linear-gradient(100deg, rgba(255,196,92,.10), rgba(255,196,92,.03));
+    border-left: 3px solid rgba(255,196,92,.75); }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">{{ name }}</div>
+    <div class="h1-note">角色攻略卡</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">角色定位</div>
+    <div class="role-box">{{ role }}</div>
+  </div>
+
+  {% macro render_items(items) %}
+    {% if items %}
+      <div class="g-list">
+        {% for it in items %}
+        <div class="g-item">{{ it }}</div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="g-empty">暂未收录该分区内容</div>
+    {% endif %}
+  {% endmacro %}
+
+  <div class="g-section">
+    <div class="section-title">光锥推荐</div>
+    {{ render_items(lightcones) }}
+  </div>
+
+  <div class="g-section">
+    <div class="section-title">遗器推荐</div>
+    {{ render_items(relics) }}
+  </div>
+
+  <div class="g-section">
+    <div class="section-title">词条优先级</div>
+    {{ render_items(stats) }}
+  </div>
+
+  <div class="g-section">
+    <div class="section-title">配队思路</div>
+    {{ render_items(teams) }}
+  </div>
+
+  <div class="g-section">
+    <div class="section-title">行迹加点</div>
+    {{ render_items(traces) }}
+  </div>
+
+  {% if offline %}
+  <div class="g-empty" style="margin-top:14px;">{{ offline_note }}</div>
+  {% endif %}
+
+  <div class="notice">⚠ {{ disclaimer }}</div>
+{% endblock %}

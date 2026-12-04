@@ -1,0 +1,48 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .section { margin-top: 24px; }
+  .char-grid { gap: 16px; margin-top: 18px; }
+  .char { padding: 14px; gap: 7px; }
+  .char .avatar { height: 150px; }
+  .char .name { font-size: 14px; }
+  .char .meta { font-size: 11.5px; }
+  .stats-bar { margin-top: 26px; padding: 16px 18px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; color: var(--ink-sub); }
+  .stats-bar .tag { color: #dcd2ff; background: rgba(120, 92, 255, .18);
+    border: 1px solid rgba(160, 135, 255, .42); padding: 4px 10px;
+    border-radius: 8px; font-size: 12px; }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">{{ nickname|default("开拓者") }}</div>
+    <div class="h1-note">公开角色 {{ total }} 个</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">公开角色<span class="section-note">本页 {{ characters|length }} 个</span></div>
+    <div class="char-grid">
+      {% for c in characters %}
+      <div class="char">
+        <div class="avatar"></div>
+        <div class="name">{{ c.name }}</div>
+        <div class="meta">Lv.{{ c.level }} · {{ c.element }}{% if c.path %}·{{ c.path }}{% endif %}</div>
+        <div class="meta">星魂 {{ c.rank }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <span>本页 {{ characters|length }} 个 · 已公开 {{ total }} 个</span>
+    {% if filter_label %}<span class="tag">{{ filter_label }}</span>{% endif %}
+  </div>
+{% endblock %}
+
+{% block footer %}
+<div class="footer">
+  <span>{% if pages and pages > 1 %}第 {{ page }}/{{ pages }} 页 · {% endif %}数据源 {{ data_source|default("米游社公开信息") }}{% if updated_at %} · 更新 {{ updated_at }}{% endif %}</span>
+  <span>{{ app_name|default("星穹铁道助手", true) }} · {{ version|default("未知", true) }}</span>
+</div>
+{% endblock %}

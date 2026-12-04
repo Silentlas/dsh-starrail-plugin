@@ -1,0 +1,64 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .stat-grid { margin-top: 18px; }
+  .stat { padding: 18px; }
+  .stat .v { font-size: 26px; }
+  .section { margin-top: 28px; }
+  .floor-grid { gap: 18px; margin-top: 20px; }
+  .floor { padding: 20px; min-height: 178px; display: flex; flex-direction: column; gap: 10px; }
+  .floor-name { font-size: 16px; }
+  .floor-stars { font-size: 16px; }
+  .floor-teams { margin-top: 4px; font-size: 13px; line-height: 2.0; display: flex; flex-direction: column; gap: 8px; }
+  .team { display: flex; align-items: baseline; gap: 8px; }
+  .team-tag { flex: 0 0 auto; font-size: 11px; color: #8e9cc4;
+    background: rgba(126, 96, 255, .18); border: 1px solid rgba(160, 135, 255, .4);
+    padding: 2px 8px; border-radius: 7px; }
+  .team-line { color: #9dabcf; }
+  .floor-status { margin-top: auto; }
+  .floor-status .full { font-size: 12px; color: var(--gold); }
+  .floor-status .miss { font-size: 12px; color: var(--ink-dim); }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">{{ challenge_name }}</div>
+    <div class="h1-note">{{ period_label }}{% if begin %} · 周期 {{ begin }} 至 {{ end }}{% endif %}</div>
+  </div>
+
+  <div class="stat-grid three">
+    <div class="stat">
+      <div class="k">星数</div>
+      <div class="v">{{ total_stars }}{% if max_stars %}<small>/{{ max_stars }}</small>{% endif %}</div>
+    </div>
+    <div class="stat">
+      <div class="k">回合</div>
+      <div class="v">{% if rounds %}{{ rounds }}{% if max_rounds %}<small>/{{ max_rounds }}</small>{% endif %}{% else %}—{% endif %}</div>
+    </div>
+    <div class="stat">
+      <div class="k">积分</div>
+      <div class="v">{% if score is not none and score != "" %}{{ score }}{% else %}—{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">出战队伍<span class="section-note">{{ floors|length }} 层</span></div>
+    <div class="floor-grid">
+      {% for f in floors %}
+      <div class="floor">
+        <div class="floor-top">
+          <div class="floor-name">{{ f.name }}</div>
+          <div class="floor-stars">{{ f.stars_text }}</div>
+        </div>
+        <div class="floor-teams">
+          {% for line in f.teams %}
+          {% set tag = team_tags[loop.index0] if team_tags is defined and loop.index0 < team_tags|length else "队" ~ loop.index %}
+          <div class="team"><span class="team-tag">{{ tag }}</span><span class="team-line">{{ line }}</span></div>
+          {% endfor %}
+        </div>
+        <div class="floor-status">
+          {% if f.missing == 0 %}<span class="full">满星</span>{% else %}<span class="miss">缺 {{ f.missing }} 星</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

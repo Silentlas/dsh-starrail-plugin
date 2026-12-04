@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  /* ===== 设计令牌（与 scripts/out/poc/card.html 同一套） =====
+     画布 720x1280；深色星空；面板圆角 12；卡片内边距 34
+     文字：#e8ecf6 主 / #96a3c8 次 / #6f7da2 弱 / #cbb6ff 强调 / #9db4ff 次强调 */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0b1020;
+    --ink: #e8ecf6;
+    --ink-sub: #96a3c8;
+    --ink-dim: #6f7da2;
+    --accent: #cbb6ff;
+    --accent-2: #9db4ff;
+    --line: rgba(255,255,255,.09);
+    --panel: rgba(255,255,255,.045);
+    --gold: #ffc45c;
+    --green: #7ee0a0;
+    /* 字体栈：中文走系统雅黑/苹方/思源；数字与英文走系统几何无衬线；不嵌入字体文件 */
+    --font-cn: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Segoe UI", sans-serif;
+    --font-num: "Bahnschrift", "Segoe UI", "Arial", sans-serif;
+  }
+  body {
+    width: {{ card_w }}px; height: {{ card_h }}px; overflow: hidden;
+    background: #0b1020;
+    font-family: var(--font-cn);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .num, .stat .v, .lc-stat .v, .relic .main, .sk-level, .badge-num {
+    font-family: var(--font-num);
+  }
+  .card {
+    position: relative; width: {{ card_w }}px; height: {{ card_h }}px;
+    padding: 34px 34px 28px; overflow: hidden;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(126, 96, 255, .38), transparent 52%),
+      radial-gradient(circle at 8% 92%, rgba(64, 180, 255, .18), transparent 46%),
+      linear-gradient(158deg, #0c1226 0%, #141b36 55%, #0a0f1e 100%);
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.4px 1.4px at 12% 18%, rgba(255,255,255,.9), transparent 60%),
+      radial-gradient(1.2px 1.2px at 68% 9%, rgba(255,255,255,.75), transparent 60%),
+      radial-gradient(1.6px 1.6px at 88% 38%, rgba(200,215,255,.8), transparent 60%),
+      radial-gradient(1.1px 1.1px at 42% 72%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.3px 1.3px at 78% 86%, rgba(255,255,255,.7), transparent 60%);
+  }
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+  .brand { font-size: 12px; letter-spacing: 2.6px; color: #8f9ec4; text-transform: uppercase; }
+  .brand b { color: var(--accent); font-weight: 600; }
+  .uid { font-size: 12px; color: #7f8cb2; letter-spacing: .6px; }
+
+  .headline { position: relative; z-index: 1; margin-top: 22px; display: flex; align-items: baseline; gap: 14px; }
+  .h1 { font-size: 38px; font-weight: 800; letter-spacing: 1px; line-height: 1.1; }
+  .h1 span { color: var(--accent); }
+  .h1-note { font-size: 13px; color: var(--ink-sub); letter-spacing: .6px; }
+
+  .section { margin-top: 26px; position: relative; z-index: 1; }
+  .section-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; letter-spacing: 1.4px; color: #a9b5d8;
+  }
+  .section-title::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(160,140,255,.5), transparent);
+  }
+  .section-note { margin-left: 6px; font-size: 11px; color: var(--ink-dim); letter-spacing: 0; }
+
+  /* 键值行 */
+  .kv { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.055); font-size: 14px; }
+  .kv .k { color: var(--ink-sub); }
+  .kv .v { color: var(--ink); font-weight: 600; text-align: right; }
+  .kv .v small { font-size: 11px; color: var(--ink-dim); font-weight: 500; margin-left: 4px; }
+
+  /* 面板数值格 */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .stat { padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .stat .k { font-size: 11px; color: #8e9cc4; letter-spacing: .5px; }
+  .stat .v { margin-top: 3px; font-size: 22px; font-weight: 700; color: #f2f4fb; }
+  .stat .v small { font-size: 12px; color: #9aa7cc; font-weight: 500; }
+
+  /* 标签 / 角色 chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { padding: 6px 12px; border-radius: 8px; font-size: 12px; color: #dcd2ff;
+    background: rgba(120, 92, 255, .18); border: 1px solid rgba(160, 135, 255, .42); }
+  .chip.dim { color: var(--ink-sub); background: rgba(255,255,255,.05); border-color: var(--line); }
+
+  /* 光锥条 */
+  .lightcone { display: flex; gap: 16px; align-items: center; margin-top: 12px; padding: 14px;
+    border-radius: 14px; background: linear-gradient(100deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+    border: 1px solid rgba(255,255,255,.1); }
+  .lc-icon { width: 58px; height: 58px; border-radius: 10px; flex: 0 0 auto;
+    background: linear-gradient(145deg, #ffd27a, #b57b2a); box-shadow: inset 0 0 18px rgba(255,255,255,.25); }
+  .lc-icon.empty { background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.06)); box-shadow: none; }
+  .lc-name { font-size: 18px; font-weight: 700; }
+  .lc-meta { margin-top: 4px; font-size: 12px; color: #95a2c8; }
+
+  /* 遗器格：3 列 × 2 行 */
+  .relic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .relic { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); position: relative; }
+  .relic .part { font-size: 11px; color: #8e9cc4; }
+  .relic .main { margin-top: 5px; font-size: 15px; font-weight: 700; color: #f0f2fa; }
+  .relic .subs { margin-top: 6px; font-size: 10.5px; line-height: 1.55; color: #8d9abd; }
+  .relic .grade { position: absolute; right: 10px; top: 10px; width: 26px; height: 26px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+  .grade.s { background: rgba(255, 196, 92, .18); color: var(--gold); border: 1px solid rgba(255, 196, 92, .5); }
+  .grade.a { background: rgba(126, 224, 160, .14); color: var(--green); border: 1px solid rgba(126, 224, 160, .45); }
+  .grade.b { background: rgba(140, 170, 255, .14); color: var(--accent-2); border: 1px solid rgba(140, 170, 255, .45); }
+  .grade.c { background: rgba(255,255,255,.10); color: #b9c2d8; border: 1px solid rgba(255,255,255,.22); }
+
+  /* 结论条 */
+  .verdict { margin-top: 14px; padding: 12px 16px; border-radius: 12px;
+    background: linear-gradient(100deg, rgba(255,196,92,.10), rgba(255,196,92,.03));
+    border-left: 3px solid rgba(255,196,92,.75); font-size: 13px; color: #e6d9bd; line-height: 1.6; }
+
+  /* 进度条（体力卡备用） */
+  .bars { margin-top: 14px; }
+  .bar-row { margin-top: 14px; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-sub); }
+  .bar-track { margin-top: 7px; height: 10px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #7e6bff, #9db4ff); }
+  .bar-note { margin-top: 6px; font-size: 11px; color: var(--ink-dim); }
+
+  /* 抽卡池 / 深渊层 / 角色网格 */
+  .pool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pool { padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .pool-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .pool-name { font-size: 15px; font-weight: 700; }
+  .pool-luck { font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    color: #cbb6ff; background: rgba(126, 96, 255, .2); border: 1px solid rgba(160,135,255,.4); }
+  .pool-main { margin-top: 8px; font-size: 30px; font-weight: 800; color: #f4f6fd; }
+  .pool-main small { font-size: 12px; font-weight: 500; color: #9aa7cc; margin-left: 6px; }
+  .pool-rows { margin-top: 8px; font-size: 12px; line-height: 1.7; color: #9dabcf; }
+  .pool-rows .warn { color: var(--gold); }
+
+  .floor-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .floor { padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .floor-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .floor-name { font-size: 14px; font-weight: 700; }
+  .floor-stars { font-size: 13px; color: var(--gold); letter-spacing: 1px; }
+  .floor-teams { margin-top: 6px; font-size: 11.5px; line-height: 1.6; color: #9dabcf; }
+
+  .char-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+  .char { padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 4px; }
+  .char .avatar { width: 100%; height: 54px; border-radius: 9px;
+    background: radial-gradient(circle at 40% 30%, rgba(220,205,255,.45), transparent 62%),
+      linear-gradient(150deg, #4a3a9e, #1b1a3a); }
+  .char .avatar img { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }
+  .char .name { font-size: 12.5px; font-weight: 700; color: #eef1f9; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; }
+  .char .meta { font-size: 10.5px; color: #8d9abd; }
+
+  .empty { margin-top: 10px; font-size: 12px; color: var(--ink-dim); line-height: 1.7; }
+
+  /* 水印贴右下角、压到最低透明度：内容区会填满中部，水印不能再盖在数据格上 */
+  .watermark { position: absolute; right: -22px; bottom: 210px; font-size: 68px; font-weight: 900;
+    color: rgba(255,255,255,.022); transform: rotate(90deg); letter-spacing: 8px; pointer-events: none; }
+
+  /* LS-14：footer 长标签可换行；日期段优先保留不被截断，数据源标签先省略 */
+  .footer { position: absolute; left: 34px; right: 34px; bottom: 22px; display: flex;
+    flex-wrap: wrap; row-gap: 6px; justify-content: space-between; align-items: center; gap: 12px;
+    font-size: 11px; color: var(--ink-dim);
+    border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; }
+  .footer .f-source { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: hidden;
+    text-overflow: ellipsis; }
+  .footer .f-date { flex: 0 0 auto; white-space: nowrap; }
+  .footer .credit { flex: 0 0 auto; white-space: nowrap; color: var(--ink-dim); opacity: .75; }
+  .footer .f-app { flex: 0 0 auto; white-space: nowrap; }
+  {% block extra_css %}{% endblock %}
+</style>
+</head>
+<body>
+<div class="card">
+  {% block topbar %}
+  <div class="topbar">
+    <div class="brand">HONKAI <b>STAR RAIL</b> · {{ card_kind|default("CARD") }}</div>
+    <div class="uid">{% if uid %}UID {{ uid }}{% endif %}</div>
+  </div>
+  {% endblock %}
+
+  {% block body %}{% endblock %}
+
+  <div class="watermark">{{ watermark|default("STAR RAIL") }}</div>
+
+  {% block footer %}
+  <div class="footer">
+    {% set _src = t("card.data_source") if t is defined and t else "数据源" %}
+    {% set _upd = t("card.updated") if t is defined and t else "更新" %}
+    {% set _note = t("card.data_note") if t is defined and t else "数据来自米游社公开信息" %}
+    <span class="f-source">{% if data_source %}{{ _src }} {{ data_source }}{% endif %}{% if not data_source and not updated_at %}{{ _note }}{% endif %}</span>
+    <span class="f-date">{% if updated_at %} · {{ _upd }} {{ updated_at }}{% endif %}</span>
+    <span class="credit">素材 © miHoYo / StarRailRes</span>
+    <span class="f-app">{{ app_name|default("星穹铁道助手", true) }} · {{ version|default("未知", true) }}</span>
+  </div>
+  {% endblock %}
+</div>
+</body>
+</html>

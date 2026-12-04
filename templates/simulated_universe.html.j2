@@ -1,0 +1,80 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .stat-grid { margin-top: 18px; }
+  .stat { padding: 18px; }
+  .stat .v { font-size: 26px; }
+  .section { margin-top: 28px; }
+  .run-grid { gap: 16px; margin-top: 20px; }
+  .run { padding: 20px; min-height: 150px; display: flex; flex-direction: column; gap: 10px;
+    border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .run-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .run-name { font-size: 16px; font-weight: 700; }
+  .run-score { font-size: 20px; font-weight: 800; color: var(--gold); }
+  .run-time { font-size: 12px; color: var(--ink-dim); }
+  .run-line { margin-top: 4px; font-size: 13px; line-height: 1.9; color: #9dabcf; }
+  .run-line .label { color: #8e9cc4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { padding: 5px 11px; border-radius: 8px; font-size: 12px; color: #dcd2ff;
+    background: rgba(120, 92, 255, .18); border: 1px solid rgba(160, 135, 255, .42); }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">模拟宇宙</div>
+    <div class="h1-note">{{ period_label }}{% if period_begin %} · 周期 {{ period_begin }} 至 {{ period_end }}{% endif %}</div>
+  </div>
+
+  <div class="stat-grid three">
+    <div class="stat">
+      <div class="k">技能树激活</div>
+      <div class="v">{{ unlocked_skill_points }}</div>
+    </div>
+    <div class="stat">
+      <div class="k">已解锁奇物</div>
+      <div class="v">{{ unlocked_miracle_num }}</div>
+    </div>
+    <div class="stat">
+      <div class="k">已解锁祝福</div>
+      <div class="v">{{ unlocked_buff_num }}</div>
+    </div>
+  </div>
+
+  {% if finish_cnt %}
+  <div class="section">
+    <div class="section-title">通关次数<span class="section-note">本期 {{ finish_cnt }} 次</span></div>
+  </div>
+  {% endif %}
+
+  {% if runs %}
+  <div class="section">
+    <div class="section-title">通关记录<span class="section-note">{{ runs|length }} 场</span></div>
+    <div class="floor-grid run-grid">
+      {% for run in runs %}
+      <div class="run">
+        <div class="run-top">
+          <div class="run-name">{{ run.name }}{% if run.difficulty %} · {{ run.difficulty }}{% endif %}</div>
+          <div class="run-score">{{ run.score }}</div>
+        </div>
+        {% if run.finish_time %}<div class="run-time">挑战时间：{{ run.finish_time }}</div>{% endif %}
+        <div class="run-line"><span class="label">队伍：</span>{{ run.lineup }}</div>
+        {% if run.blessings and run.blessings != "—" %}
+        <div class="run-line"><span class="label">祝福：</span>{{ run.blessings }}</div>
+        {% endif %}
+        {% if run.curios and run.curios != "—" %}
+        <div class="run-line"><span class="label">奇物：</span>{{ run.curios }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="section">
+    <div class="empty">本期暂无通关记录</div>
+  </div>
+  {% endif %}
+
+  {% if cross_hint %}
+  <div class="section">
+    <div class="empty">{{ cross_hint }}</div>
+  </div>
+  {% endif %}
+{% endblock %}

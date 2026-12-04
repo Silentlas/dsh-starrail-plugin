@@ -1,0 +1,59 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .sim-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+  .sum-item { padding: 16px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: center; }
+  .sum-k { font-size: 11px; color: #8e9cc4; letter-spacing: .5px; }
+  .sum-v { margin-top: 4px; font-size: 26px; font-weight: 700; color: #f2f4fb; }
+  .sim-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+  .sim-grid.single { grid-template-columns: 1fr; max-width: 320px; margin-left: auto; margin-right: auto; }
+  .sim-cell { padding: 14px 8px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+  .sim-cell.r5 { background: linear-gradient(160deg, rgba(255,196,92,.18), rgba(255,196,92,.04)); border-color: rgba(255,196,92,.55); }
+  .sim-cell.r4 { background: linear-gradient(160deg, rgba(124,158,255,.16), rgba(124,158,255,.04)); border-color: rgba(124,158,255,.45); }
+  .sim-cell .stars { font-size: 12px; letter-spacing: 1px; }
+  .sim-cell.r5 .stars { color: var(--gold); }
+  .sim-cell.r4 .stars { color: var(--accent-2); }
+  .sim-cell.r3 .stars { color: var(--ink-dim); }
+  .sim-name { font-size: 13px; font-weight: 700; color: #eef1f9; line-height: 1.35; word-break: break-all; }
+  .sim-meta { font-size: 10.5px; color: #8d9abd; }
+  .sim-badge { font-size: 10px; padding: 3px 8px; border-radius: 999px; }
+  .sim-badge.up { color: var(--gold); background: rgba(255,196,92,.16); border: 1px solid rgba(255,196,92,.45); }
+  .sim-badge.lose { color: #9db4ff; background: rgba(124,158,255,.14); border: 1px solid rgba(124,158,255,.4); }
+  .sim-badge.std { color: var(--ink-sub); background: rgba(255,255,255,.06); border-color: var(--line); }
+  .sim-badge.r4 { color: #dcd2ff; background: rgba(120,92,255,.18); border: 1px solid rgba(160,135,255,.42); }
+  .sim-pity { margin-top: 18px; font-size: 12.5px; color: var(--ink-sub); }
+  .sim-pity .warn { color: var(--gold); }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">{{ amount }} <span>抽</span></div>
+    <div class="h1-note">{{ pool_name }}{% if guaranteed %} · 大保底{% endif %}</div>
+  </div>
+
+  {% if continued %}
+  <div class="sim-pity" style="margin-top:10px;">接着上一把进度：垫抽 {{ pity_in }} · {{ "大保底" if guaranteed_in else "小保底" }}</div>
+  {% endif %}
+
+  <div class="sim-summary">
+    <div class="sum-item"><div class="sum-k">五星</div><div class="sum-v">{{ r5 }}</div></div>
+    <div class="sum-item"><div class="sum-k">四星</div><div class="sum-v">{{ r4 }}</div></div>
+    <div class="sum-item"><div class="sum-k">三星</div><div class="sum-v">{{ r3 }}</div></div>
+  </div>
+
+  <div class="sim-grid{% if amount == 1 %} single{% endif %}">
+    {% for p in pulls %}
+    <div class="sim-cell {{ 'r5' if p.rank == 5 else ('r4' if p.rank == 4 else 'r3') }}">
+      <div class="stars">{{ '★' * p.rank }}{{ '☆' * (5 - p.rank) }}</div>
+      <div class="sim-name">{{ p.name }}</div>
+      {% if p.item_type %}<div class="sim-meta">{{ p.item_type }}</div>{% endif %}
+      {% if p.badge %}<div class="sim-badge {{ p.badge_cls }}">{{ p.badge }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="sim-pity">
+    垫抽 {{ pity_after }} / {{ hard_pity }}
+    {% if guaranteed %} · <span class="warn">大保底，下次五星必 UP</span>{% endif %}
+  </div>
+  <div class="sim-pity" style="margin-top:8px; color: var(--ink-dim);">未模拟软保底递增曲线，长期出金节奏仅供参考（递增细则官方未公开，社区口径非官方）</div>
+  <div class="sim-pity" style="margin-top:4px; color: var(--ink-dim);">本地模拟跃迁，仅供娱乐，不代表真实抽卡概率</div>
+{% endblock %}

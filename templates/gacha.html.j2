@@ -1,0 +1,61 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  .sum-item { padding: 20px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: center; }
+  .sum-k { font-size: 11px; color: #8e9cc4; letter-spacing: .5px; }
+  .sum-v { margin-top: 6px; font-size: 28px; font-weight: 700; color: #f2f4fb; }
+  .section { margin-top: 28px; }
+  .pool-grid { gap: 24px; margin-top: 20px; grid-template-rows: repeat(2, minmax(0, 378px)); }
+  .pool { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .pool-name { font-size: 18px; }
+  .pool-main { margin-top: 12px; font-size: 38px; }
+  .pool-rows { margin-top: 4px; font-size: 13.5px; line-height: 2.05; }
+  .pool-r5 { margin-top: 2px; }
+  .pool-r5 .chip { font-size: 11px; padding: 4px 9px; }
+  .pity { margin-top: auto; }
+  .pity .bar-track { margin-top: 0; }
+  .pity-note { margin-top: 6px; font-size: 11px; color: var(--ink-dim); }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">{{ total_all }} <span>抽</span></div>
+    <div class="h1-note">{{ r5_all }} 个五星{% if nickname %} · {{ nickname }}{% endif %}</div>
+  </div>
+
+  <div class="summary">
+    <div class="sum-item"><div class="sum-k">合计抽数</div><div class="sum-v">{{ total_all }}</div></div>
+    <div class="sum-item"><div class="sum-k">卡池</div><div class="sum-v">{{ pool_count }}</div></div>
+    <div class="sum-item"><div class="sum-k">平均抽/金</div><div class="sum-v">{{ avg_overall }}</div></div>
+    <div class="sum-item"><div class="sum-k">大保底池</div><div class="sum-v">{{ guaranteed_count }}</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">卡池统计<span class="section-note">共 {{ pools|length }} 池</span></div>
+    <div class="pool-grid">
+      {% for p in pools %}
+      <div class="pool">
+        <div class="pool-top">
+          <div class="pool-name">{{ p.pool }}</div>
+          {% if p.luck %}<div class="pool-luck">{{ p.luck }}</div>{% endif %}
+        </div>
+        <div class="pool-main">{{ p.total }}<small>抽 · 五星 {{ p.rank5 }}</small></div>
+        <div class="pool-rows">
+          {% if p.avg_rank5 and p.avg_rank5 > 0 %}<div>平均出金 {{ p.avg_rank5 }} 抽/金</div>{% endif %}
+          {% if p.judge %}<div>{{ p.judge }}：胜 {{ p.win_up }} · 负 {{ p.lose_up }}</div>{% endif %}
+          {% if p.judge %}{% if p.guaranteed %}<div class="warn">当前大保底，下次五星必 UP</div>{% elif p.rank5 > 0 %}<div>小保底</div>{% endif %}{% endif %}
+        </div>
+        {% if p.rank5_names %}
+        <div class="chips pool-r5">
+          {% for n in p.rank5_names %}<span class="chip dim">{{ n }}</span>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="pity">
+          <div class="bar-track"><div class="bar-fill" style="width: {{ p.pity_ratio }}%"></div></div>
+          <div class="pity-note">垫抽 {{ p.current_pity }} / {{ p.hard_pity }} · 距保底还剩 {{ p.pity_left }} 抽</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="pity-note" style="margin-top:12px;">欧非分档为经验估算（非官方概率），仅供参考</div>
+  </div>
+{% endblock %}

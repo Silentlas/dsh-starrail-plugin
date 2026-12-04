@@ -1,0 +1,118 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .chips { margin-top: 10px; }
+  .set-list { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .set-item { padding: 12px 14px; border-radius: 12px; background: var(--panel);
+    border: 1px solid var(--line); }
+  .set-item .set-name { font-size: 14.5px; font-weight: 700; color: #eef1f9; }
+  .set-rank { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; color: #ffd98a; background: rgba(255,196,92,.14);
+    border: 1px solid rgba(255,196,92,.35); }
+  .set-item .set-note { margin-top: 4px; font-size: 11.5px; color: var(--ink-sub); }
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .main-cell { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); }
+  .main-cell .part { font-size: 11px; color: #8e9cc4; }
+  .main-cell .stat { margin-top: 4px; font-size: 14px; font-weight: 700; color: #f0f2fa; }
+  .th-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .th-cell { padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); }
+  .th-cell .k { font-size: 11px; color: #8e9cc4; }
+  .th-cell .v { margin-top: 3px; font-size: 13px; font-weight: 700; color: #f0f2fa; }
+  .group-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .group-row { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px;
+    color: #dfe5f5; }
+  .group-row .g-label { flex: 0 0 auto; padding: 1px 8px; border-radius: 6px; font-size: 11px;
+    color: #cbb6ff; background: rgba(126,96,255,.16); border: 1px solid rgba(160,135,255,.38); }
+  .group-row .g-items { color: var(--ink-sub); }
+  .notice { margin-top: 22px; padding: 12px 16px; border-radius: 12px; font-size: 12px;
+    line-height: 1.6; color: #e6d9bd; background: linear-gradient(100deg, rgba(255,196,92,.10), rgba(255,196,92,.03));
+    border-left: 3px solid rgba(255,196,92,.75); }
+  .cutoff { margin-top: 8px; font-size: 11px; color: var(--ink-dim); }
+{% endblock %}
+{% block body %}
+  <div class="headline">
+    <div class="h1">{{ name }}</div>
+    <div class="h1-note">{{ rarity }} · {{ element }} · {{ path }}</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">角色定位</div>
+    <div class="kv" style="margin-top:10px;"><span class="k">{{ role }}</span></div>
+  </div>
+
+  {% if relic_sets %}
+  <div class="section">
+    <div class="section-title">推荐遗器套装</div>
+    <div class="set-list">
+      {% for s in relic_sets %}
+      <div class="set-item">
+        <div class="set-name">{% if s.rank %}<span class="set-rank">{{ s.rank }}</span>{% endif %}{{ s.set }}</div>
+        {% if s.note %}<div class="set-note">{{ s.note }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if main_stats %}
+  <div class="section">
+    <div class="section-title">主词条优先级</div>
+    <div class="main-grid">
+      {% for m in main_stats %}
+      <div class="main-cell">
+        <div class="part">{{ m.part }}</div>
+        <div class="stat">{{ m.stat }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if substats %}
+  <div class="section">
+    <div class="section-title">副词条优先级</div>
+    <div class="chips">
+      {% for s in substats %}
+      <span class="chip">{{ s }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if thresholds %}
+  <div class="section">
+    <div class="section-title">关键达标线<span class="section-note">{{ threshold_note }}</span></div>
+    <div class="th-grid">
+      {% for t in thresholds %}
+      <div class="th-cell">
+        <div class="k">{{ t.metric }}</div>
+        <div class="v">{{ t.line }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="section">
+    <div class="section-title">光锥叠影优先级</div>
+    <div class="kv" style="margin-top:10px;"><span class="k">{{ superimpose }}</span></div>
+  </div>
+
+  {% if substat_groups %}
+  <div class="section">
+    <div class="section-title">副词条收益分组<span class="section-note">{{ stat_group_note }}</span></div>
+    <div class="group-list">
+      {% for g in substat_groups %}
+      <div class="group-row">
+        <span class="g-label">{{ g.label }}</span>
+        <span class="g-items">{{ g.items }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="notice">⚠ {{ disclaimer }}</div>
+  <div class="cutoff">{{ cutoff_label }}</div>
+{% endblock %}

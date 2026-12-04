@@ -1,0 +1,67 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  .headline { margin-top: 30px; position: relative; z-index: 1; }
+  .nick { font-size: 38px; font-weight: 800; letter-spacing: 1px; line-height: 1.1; }
+  /* LS-9：概览卡分区间距按内容适度压缩（固定画布不变，减少稀疏卡片下半屏留白）；
+     40px 保留底边余量（门禁内容底边 ≥1020px，目标余量 ≥30px），不宜再压薄 */
+  .section { margin-top: 40px; }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .stat-grid .stat { padding: 22px 14px; }
+  .stat-grid .stat .k { font-size: 14px; }
+  .stat-grid .stat .v { font-size: 30px; }
+  .char-grid { gap: 14px; margin-top: 18px; }
+  .char { padding: 14px; border-radius: 14px; }
+  .char .avatar { height: 100px; border-radius: 10px; }
+  .char .name { font-size: 13.5px; }
+  .kv { padding: 15px 0; font-size: 15px; }
+  .char-agg { margin-top: 12px; font-size: 13px; color: var(--ink-sub); }
+  .char-agg .num { color: #f2f4fb; }
+{% endblock %}
+
+{% block body %}
+<div class="headline">
+  <div class="nick">{{ nickname|default("开拓者") }}</div>
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.account") if t is defined and t else "账号" }}</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="k">开拓等级</div><div class="v">{{ level|default("—") }}</div></div>
+    <div class="stat"><div class="k">均衡等级</div><div class="v">{{ world_level|default("—") }}</div></div>
+    <div class="stat"><div class="k">成就（项）</div><div class="v">{{ achievement_count|default("—") }}</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.collection") if t is defined and t else "收藏" }}</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="k">角色（个）</div><div class="v">{{ character_count|default("—") }}</div></div>
+    <div class="stat"><div class="k">光锥（件）</div><div class="v">{{ light_cone_count|default("—") }}</div></div>
+    <div class="stat"><div class="k">遗器（件）</div><div class="v">{{ relic_count|default("—") }}</div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.display_characters") if t is defined and t else "展示角色" }}</div>
+  {% set chars = display_characters|default([]) %}
+  {% if chars %}
+  <div class="char-grid">
+    {% for name in chars[:8] %}
+    <div class="char"><div class="avatar"></div><div class="name">{{ name }}</div></div>
+    {% endfor %}
+  </div>
+  {% if display_max_level is not none %}
+  <div class="char-agg">展示角色 平均 Lv.<span class="num">{{ display_avg_level }}</span> · 最高 Lv.<span class="num">{{ display_max_level }}</span></div>
+  {% endif %}
+  {% else %}
+  <div class="empty">{{ t("empty.no_characters") if t is defined and t else "尚未公开角色展示" }}</div>
+  <div class="empty">下一步：到米游社 App「我的-我的角色-角色展示」把角色放出来</div>
+  {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.data") if t is defined and t else "数据" }}</div>
+  <div class="kv"><span class="k">{{ t("card.data_source") if t is defined and t else "数据源" }}</span><span class="v">{{ data_source|default("—") }}</span></div>
+  <div class="kv"><span class="k">{{ t("card.updated") if t is defined and t else "更新" }}</span><span class="v">{{ updated_at|default("—") }}{% if updated_label %} · {{ updated_label }}{% endif %}</span></div>
+</div>
+{% endblock %}

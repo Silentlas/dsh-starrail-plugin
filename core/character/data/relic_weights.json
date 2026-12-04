@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "_comment": "遗器副词条权重表。权重 1.0=核心属性；0.7~0.9=有价值；0.3~0.6=凑数；缺省=0.0 无用。经验值，待用实测数据校准。",
+
+  "paths": {
+    "毁灭": {
+      "atk_pct": 1.0, "crit_rate": 1.0, "crit_dmg": 1.0,
+      "speed": 0.8, "dmg_boost": 1.0, "break_effect": 0.6,
+      "hp_pct": 0.4, "def_pct": 0.3,
+      "atk": 0.5, "hp": 0.2, "def": 0.2,
+      "effect_hit": 0.2, "effect_res": 0.2, "outgoing_heal": 0.0
+    },
+    "存护": {
+      "def_pct": 1.0, "hp_pct": 1.0,
+      "speed": 0.8, "effect_res": 0.7,
+      "crit_rate": 0.3, "crit_dmg": 0.3,
+      "atk_pct": 0.3, "break_effect": 0.2,
+      "hp": 0.5, "def": 0.5, "atk": 0.1,
+      "effect_hit": 0.2, "dmg_boost": 0.1, "outgoing_heal": 0.2
+    },
+    "丰饶": {
+      "hp_pct": 1.0, "speed": 1.0,
+      "effect_res": 0.8, "outgoing_heal": 1.0,
+      "crit_rate": 0.3, "crit_dmg": 0.3,
+      "def_pct": 0.5, "atk_pct": 0.3,
+      "hp": 0.5, "def": 0.2, "atk": 0.1,
+      "break_effect": 0.1, "effect_hit": 0.1, "dmg_boost": 0.1
+    },
+    "同谐": {
+      "speed": 1.0, "hp_pct": 0.7,
+      "effect_res": 0.7, "def_pct": 0.6,
+      "atk_pct": 0.4, "crit_rate": 0.3, "crit_dmg": 0.3,
+      "hp": 0.3, "def": 0.3, "atk": 0.1,
+      "break_effect": 0.2, "effect_hit": 0.2,
+      "dmg_boost": 0.1, "outgoing_heal": 0.2
+    },
+    "虚无": {
+      "effect_hit": 1.0, "speed": 0.9,
+      "atk_pct": 0.8, "crit_rate": 0.6, "crit_dmg": 0.6,
+      "break_effect": 0.6,
+      "hp_pct": 0.5, "def_pct": 0.3,
+      "atk": 0.3, "hp": 0.2, "def": 0.2,
+      "effect_res": 0.3, "dmg_boost": 0.3, "outgoing_heal": 0.0
+    },
+    "智识": {
+      "atk_pct": 1.0, "crit_rate": 1.0, "crit_dmg": 1.0,
+      "speed": 0.7, "dmg_boost": 1.0,
+      "break_effect": 0.3,
+      "hp_pct": 0.3, "def_pct": 0.3,
+      "atk": 0.5, "hp": 0.1, "def": 0.1,
+      "effect_hit": 0.1, "effect_res": 0.1, "outgoing_heal": 0.0
+    },
+    "巡猎": {
+      "crit_rate": 1.0, "crit_dmg": 1.0,
+      "atk_pct": 1.0, "speed": 0.8,
+      "dmg_boost": 0.8, "break_effect": 0.3,
+      "hp_pct": 0.3, "def_pct": 0.2,
+      "atk": 0.5, "hp": 0.1, "def": 0.1,
+      "effect_hit": 0.1, "effect_res": 0.1, "outgoing_heal": 0.0
+    },
+    "记忆": {
+      "atk_pct": 1.0, "crit_rate": 0.9, "crit_dmg": 0.9,
+      "speed": 0.8, "dmg_boost": 1.0,
+      "break_effect": 0.4,
+      "hp_pct": 0.4, "def_pct": 0.3,
+      "atk": 0.5, "hp": 0.1, "def": 0.1,
+      "effect_hit": 0.2, "effect_res": 0.2, "outgoing_heal": 0.0
+    },
+    "欢愉": {
+      "speed": 0.9, "atk_pct": 0.7,
+      "crit_rate": 0.6, "crit_dmg": 0.6,
+      "effect_hit": 0.7, "effect_res": 0.6,
+      "hp_pct": 0.5, "def_pct": 0.4,
+      "dmg_boost": 0.5, "break_effect": 0.4,
+      "atk": 0.4, "hp": 0.2, "def": 0.2,
+      "outgoing_heal": 0.0
+    }
+  },
+
+  "elements": {
+    "_comment": "元素级微调：只覆盖 dmg_boost 是否算有效。经验值。",
+    "物理": {"dmg_boost": 1.0},
+    "火": {"dmg_boost": 1.0},
+    "冰": {"dmg_boost": 1.0},
+    "雷": {"dmg_boost": 1.0},
+    "风": {"dmg_boost": 1.0},
+    "量子": {"dmg_boost": 1.0},
+    "虚数": {"dmg_boost": 1.0}
+  },
+
+  "affix_step": {
+    "_comment": "5★ 遗器单次成长的基准值（百分点用百分比数值表示，如 3.888 = 3.888%）。经验值，待用实测数据校准。",
+    "atk_pct": 3.888,
+    "hp_pct": 3.888,
+    "def_pct": 4.86,
+    "crit_rate": 2.916,
+    "crit_dmg": 5.832,
+    "speed": 2.3,
+    "effect_hit": 3.456,
+    "effect_res": 3.456,
+    "break_effect": 5.832,
+    "outgoing_heal": 3.456,
+    "dmg_boost": 3.888,
+    "atk": 16.9,
+    "hp": 33.8,
+    "def": 16.9
+  },
+
+  "slot_max": {
+    "_comment": "部位满分（满分基准）：满词条下的加权跳数理论上限。5★+15 遗器共 9 个副词条跳数，全中核心属性时加权和约 9。所有部位统一为 9.0（CHR-09 修复：头/手不再系统性偏高 12.5%）。",
+    "HEAD": 9.0,
+    "HANDS": 9.0,
+    "CHEST": 9.0,
+    "BOOT": 9.0,
+    "SPHERE": 9.0,
+    "ROPE": 9.0
+  },
+
+  "recommended_main": {
+    "_comment": "推荐主词条。命中列表记为「对」，否则记为「错」。躯/脚/球/绳四个部位均有推荐；头手主词条固定不判。",
+    "CHEST": ["crit_rate", "crit_dmg", "atk_pct", "hp_pct", "def_pct", "outgoing_heal", "effect_hit"],
+    "BOOT": ["speed", "atk_pct", "hp_pct", "def_pct"],
+    "SPHERE": ["dmg_boost", "hp_pct", "def_pct", "atk_pct"],
+    "ROPE": ["atk_pct", "hp_pct", "def_pct", "break_effect", "energy_regen"]
+  },
+
+  "panel_lines": {
+    "_comment": "面板达标线。输出型=毁灭/巡猎/智识/记忆；辅助型=同谐/丰饶/存护/虚无。",
+    "dps": {
+      "crit_rate": {"excellent": 70.0, "good": 55.0, "low": 40.0},
+      "crit_dmg": {"excellent": 140.0, "good": 110.0, "low": 90.0},
+      "speed": {"excellent": 134.0, "good": 120.0, "low": 100.0},
+      "atk": {"excellent": 3000, "good": 2500, "low": 2000}
+    },
+    "support": {
+      "speed": {"excellent": 160.0, "good": 145.0, "low": 120.0}
+    }
+  }
+}

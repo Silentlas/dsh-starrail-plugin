@@ -1,0 +1,321 @@
+{% extends "_base.html.j2" %}
+{% block extra_css %}
+  /* ===== 0.4.0 竖版角色卡（720×1280） =====
+     元素主题色只做点缀：顶部光晕 / 元素标签 / 边框 / 分隔线，不整卡染色；
+     未知颜色（空串）回退默认紫色。 */
+  .hero { display: flex; gap: 22px; margin-top: 14px; position: relative; z-index: 1; }
+  .hero-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 82% 6%, var(--el, #cbb6ff), transparent 52%);
+    opacity: .16; }
+
+  /* --- 立绘容器 300×410（比例 0.7317） --- */
+  .portrait-wrap {
+    width: 300px; height: 410px; border-radius: 22px; position: relative; overflow: hidden;
+    flex: 0 0 auto; border: 1px solid var(--el, #cbb6ff);
+    box-shadow: 0 18px 42px rgba(18, 12, 60, .55), inset 0 0 60px rgba(255,255,255,.08);
+  }
+  /* portrait 只做氛围背景：模糊 / 压低透明度 / 放大，绝不前景硬裁 */
+  .portrait-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: blur(18px); opacity: .3; transform: scale(1.08); z-index: 0; }
+  /* 前景 preview：cover + top center，不竖裁人物 */
+  .portrait-fg { position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top center; z-index: 1; }
+  .portrait-wrap .glyph { position: absolute; inset: 0; z-index: 1; display: flex;
+    align-items: center; justify-content: center; font-size: 88px; font-weight: 800;
+    color: rgba(255,255,255,.22); }
+  .p-tag { position: absolute; z-index: 2; padding: 6px 12px; border-radius: 8px;
+    background: rgba(10,14,28,.62); border: 1px solid rgba(255,255,255,.18); font-size: 13px; }
+  .p-tag.el { left: 16px; top: 16px; color: var(--el, #cbb6ff); border-color: var(--el, #cbb6ff); }
+  .p-tag.lvl { left: 16px; bottom: 16px; color: #e4dcff; }
+  .p-tag.prom { right: 16px; bottom: 16px; font-size: 12px; color: #9db4ff; }
+
+  .identity { flex: 1; min-width: 0; padding-top: 4px; display: flex;
+    flex-direction: column; gap: 10px; }
+  .name { font-size: 36px; font-weight: 800; letter-spacing: 1px; line-height: 1.12; }
+  .name.long { font-size: 27px; }
+  .sub { font-size: 14px; color: var(--ink-sub); letter-spacing: .8px; }
+  .id-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .el-chip { color: var(--el, #cbb6ff); border-color: var(--el, #cbb6ff);
+    background: rgba(120,92,255,.16); }
+
+  /* 均分小结块：填身份区右侧空档；大号均分 + 档位字母 + 结论两行截断 + 口径人话 */
+  .score-card { flex: 1; padding: 12px 14px; border-radius: 14px;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line); }
+  .sc-top { display: flex; align-items: center; gap: 10px; }
+  .sc-num { font-family: var(--font-num); font-size: 30px; font-weight: 800; color: #f2f4fb; }
+  .sc-label { font-size: 12px; color: var(--ink-sub); }
+  .sc-grade { margin-left: auto; width: 26px; height: 26px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+  .sc-conclusion { margin-top: 8px; font-size: 12.5px; line-height: 1.55; color: #e6d9bd;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sc-note { margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--ink-sub); }
+
+  /* --- 属性网格：列数由项数决定（8 → 4 列，9–10 → 5 列），缺项 — --- */
+  .section { margin-top: 10px; }
+  .stats-section { margin-top: 12px; }
+  .stat-grid.stats { margin-top: 0; gap: 8px; }
+  .stat-grid.stats .stat { padding: 6px 10px; }
+  .stat-grid.stats .stat .k { font-size: 10.5px; }
+  .stat-grid.stats .stat .v { font-size: 16px; margin-top: 2px; }
+
+  /* --- 技能与星魂 --- */
+  /* 最多 6 格：普攻/战技/终结技/天赋/秘技/欢愉技；不足 6 格时按实际数量均分 */
+  .skill-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 6px; }
+  .skill { padding: 5px 4px; border-radius: 12px; background: var(--panel);
+    border: 1px solid var(--line); text-align: center; }
+  .skill .sk-label { font-size: 11px; color: var(--ink-sub); }
+  .skill .sk-level { margin-top: 3px; font-size: 13px; font-weight: 700; color: #f2f4fb; }
+  .skill .sk-level small { font-size: 11px; color: var(--ink-dim); font-weight: 500; }
+  .sec-note { margin-left: 6px; font-size: 11px; color: var(--ink-dim); letter-spacing: 0; }
+
+  .eidolon-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .eidolon-row .el-label { font-size: 12px; color: var(--ink-sub); width: 44px; flex: 0 0 auto; }
+  .eidolon-slot { width: 32px; height: 32px; border-radius: 10px; background: var(--panel);
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    overflow: hidden; }
+  .eidolon-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .eidolon-slot.dim { opacity: .28; filter: grayscale(.6); }
+  .eidolon-slot.empty { background: rgba(255,255,255,.03); }
+  .eidolon-legend { font-size: 11px; color: var(--ink-dim); margin-left: 2px; }
+
+  /* --- 光锥 --- */
+  .lc-row { display: flex; gap: 14px; align-items: center; margin-top: 6px; padding: 10px;
+    border-radius: 14px; background: linear-gradient(100deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+    border: 1px solid rgba(255,255,255,.1); }
+  .lc-icon { width: 44px; height: 44px; border-radius: 12px; flex: 0 0 auto; overflow: hidden;
+    background: linear-gradient(145deg, #ffd27a, #b57b2a); }
+  .lc-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .lc-icon.empty { background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.06)); }
+  .lc-info { flex: 1; min-width: 0; }
+  .lc-name { font-size: 17px; font-weight: 700; }
+  .lc-meta { margin-top: 4px; font-size: 12px; color: #95a2c8; }
+  .lc-stats { display: flex; gap: 10px; flex: 0 0 auto; }
+  .lc-stat { min-width: 58px; padding: 5px 8px; border-radius: 10px; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); text-align: center; }
+  .lc-stat .k { font-size: 10.5px; color: var(--ink-dim); }
+  .lc-stat .v { margin-top: 3px; font-size: 15px; font-weight: 700; }
+
+  /* --- 遗器 --- */
+  .set-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .relic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .relic { padding: 7px; border-radius: 14px; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); position: relative; }
+  .relic .r-top { display: flex; gap: 10px; align-items: center; padding-right: 42px; }
+  .relic .r-icon { width: 32px; height: 32px; border-radius: 10px; overflow: hidden; flex: 0 0 auto;
+    background: rgba(255,255,255,.06); }
+  .relic .r-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .relic .r-names { min-width: 0; flex: 1; }
+  .relic .r-part { font-size: 11px; color: #8e9cc4; }
+  .relic .r-set { margin-top: 2px; font-size: 12px; color: #c6d0ea; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+  .relic .r-badge { position: absolute; right: 10px; top: 10px; font-size: 12px; font-weight: 700;
+    color: #ffd98a; background: rgba(255,196,92,.14); border: 1px solid rgba(255,196,92,.4);
+    border-radius: 8px; padding: 2px 7px; }
+  .relic .grade { position: absolute; right: 10px; top: 36px; width: 24px; height: 24px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+  .relic .r-main { margin-top: 5px; display: flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 700; color: #f0f2fa; }
+  .relic .r-main img { width: 18px; height: 18px; object-fit: contain; }
+  .relic .r-subs { margin-top: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+  .relic .affix { font-size: 12px; line-height: 1.25; color: var(--ink-dim); padding-left: 4px;
+    border-left: 2px solid transparent; }
+  .relic .affix.active { color: #eef1f9; border-left-color: var(--el, #cbb6ff); }
+
+  /* --- 空态：一行提示 + 小占位，总高 ≤120px --- */
+  .empty-block { margin-top: 12px; padding: 18px 16px; border-radius: 14px; min-height: 84px;
+    background: rgba(255,255,255,.03); border: 1px dashed rgba(255,255,255,.12);
+    display: flex; align-items: center; gap: 14px; }
+  .empty-block .eb-icon { width: 46px; height: 46px; border-radius: 12px; flex: 0 0 auto;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+  .empty-block .eb-text { font-size: 12.5px; color: var(--ink-dim); line-height: 1.6; }
+
+  .verdict { margin-top: 6px; padding: 8px 13px; font-size: 12.5px; line-height: 1.5; }
+  .verdict-note { margin-top: 4px; font-size: 12px; color: #c9bd9d; line-height: 1.5; }
+{% endblock %}
+
+{% block body %}
+{% set el_color = element_color if element_color is defined and element_color else '' %}
+{% set eidolon_v = eidolon if eidolon is defined and eidolon is not none else 0 %}
+{% set fg_uri = preview_uri or avatar_uri if (preview_uri or avatar_uri) else none %}
+
+{# 属性行：优先契约 §2 的 stats；旧 panel 字典仅作离线兼容回退 #}
+{% set stat_rows = stats if (stats is defined and stats) else [] %}
+{% if not stat_rows and panel %}
+  {% set stat_rows = [
+    {"label": "攻击", "value": panel.get("atk")},
+    {"label": "生命", "value": panel.get("hp")},
+    {"label": "防御", "value": panel.get("def")},
+    {"label": "速度", "value": panel.get("speed")},
+    {"label": "暴击率", "value": panel.get("crit_rate")},
+    {"label": "暴击伤害", "value": panel.get("crit_dmg")}
+  ] %}
+{% endif %}
+{% set stat_cols = 4 if stat_rows|length <= 8 else 5 %}
+
+<div class="hero-glow" {% if el_color %}style="background: radial-gradient(circle at 82% 6%, {{ el_color }}, transparent 52%);"{% endif %}></div>
+
+<div class="hero">
+  <div class="portrait-wrap">
+    {% if portrait_uri %}<img class="portrait-bg" src="{{ portrait_uri }}" alt="">{% endif %}
+    {% if fg_uri %}
+      <img class="portrait-fg" src="{{ fg_uri }}" alt="{{ name|default('') }}" onerror="this.style.visibility='hidden'">
+    {% else %}
+      <div class="glyph">{{ (name|default("?"))[0] }}</div>
+    {% endif %}
+    {% if element %}<div class="p-tag el">{{ element }}</div>{% endif %}
+    <div class="p-tag lvl">Lv.{{ level if level is defined and level is not none else "-" }} · 星魂 {{ eidolon_v }}</div>
+    {% if promotion is defined and promotion is not none %}<div class="p-tag prom">突破 {{ promotion }}</div>{% endif %}
+  </div>
+  <div class="identity">
+    <div class="name {% if (name|default(""))|length > 7 %}long{% endif %}">{{ name|default("未命名") }}</div>
+    <div class="sub">{% if element %}{{ element }}{% endif %}{% if path %} · {{ path }}{% endif %}</div>
+    <div class="id-chips">
+      {% if element %}<span class="chip el-chip">{{ element }}</span>{% endif %}
+      {% if path %}<span class="chip dim">{{ path }}</span>{% endif %}
+      <span class="chip dim">星魂 {{ eidolon_v }}</span>
+      {% if promotion is defined and promotion is not none %}<span class="chip dim">突破 {{ promotion }}</span>{% endif %}
+    </div>
+    {% if (relic_avg_score is defined and relic_avg_score is not none) or conclusion %}
+    <div class="score-card">
+      {% if relic_avg_score is defined and relic_avg_score is not none %}
+      <div class="sc-top">
+        <span class="sc-num">{{ "%.1f"|format(relic_avg_score) }}</span>
+        <span class="sc-label">遗器均分</span>
+        {% if avg_grade %}<div class="grade {{ avg_grade|lower }} sc-grade">{{ avg_grade }}</div>{% endif %}
+      </div>
+      {% endif %}
+      {% if conclusion %}<div class="sc-conclusion">{{ conclusion }}</div>{% endif %}
+      {% if verdict_note %}<div class="sc-note">{{ verdict_note }}</div>{% endif %}
+      {% if panel_note %}<div class="sc-note">{{ panel_note }}</div>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="section stats-section">
+  <div class="stat-grid stats" style="grid-template-columns: repeat({{ stat_cols }}, 1fr);">
+    {% for row in stat_rows %}
+    <div class="stat">
+      <div class="k">{{ row.label }}</div>
+      <div class="v num">{{ row.value if row.value not in (none, "") else "—" }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.skills_eidolon") if t is defined and t else "技能 · 星魂" }}<span class="sec-note">等级 现/上限</span></div>
+  {% set skill_rows = skills if (skills is defined and skills) else [] %}
+  {% if skill_rows %}
+  <div class="skill-row">
+    {% for sk in skill_rows[:6] %}
+    <div class="skill">
+      <div class="sk-label">{{ sk.label or "技能" }}</div>
+      <div class="sk-level">{{ sk.level }}<small>/{{ sk.max }}</small></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% set rank_list = rank_icons if (rank_icons is defined and rank_icons) else [] %}
+  <div class="eidolon-row">
+    <span class="el-label">星魂</span>
+    {% for uri in rank_list[:6] %}
+    <div class="eidolon-slot {% if loop.index0 >= eidolon_v %}dim{% endif %}">
+      {% if uri %}<img src="{{ uri }}" alt="" onerror="this.style.visibility='hidden'">{% endif %}
+    </div>
+    {% endfor %}
+    {% if not rank_list %}
+      {% for _ in range(6) %}<div class="eidolon-slot empty"></div>{% endfor %}
+    {% endif %}
+    <span class="eidolon-legend">空框 = 未解锁星魂</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.light_cone") if t is defined and t else "光锥" }}</div>
+  {% if light_cone %}
+  <div class="lc-row">
+    <div class="lc-icon {% if not light_cone.icon_uri %}empty{% endif %}">
+      {% if light_cone.icon_uri %}<img src="{{ light_cone.icon_uri }}" alt="" onerror="this.style.visibility='hidden'">{% endif %}
+    </div>
+    <div class="lc-info">
+      <div class="lc-name">{{ light_cone.name|default("-") }}</div>
+      <div class="lc-meta">Lv.{{ light_cone.level|default("-") }}{% if light_cone.rank %} · 叠影 {{ light_cone.rank }}{% endif %}{% if light_cone.path_name %} · {{ light_cone.path_name }}{% endif %}</div>
+    </div>
+    <div class="lc-stats">
+      <div class="lc-stat"><div class="k">生命</div><div class="v">{{ light_cone.hp or "—" }}</div></div>
+      <div class="lc-stat"><div class="k">攻击</div><div class="v">{{ light_cone.atk or "—" }}</div></div>
+      <div class="lc-stat"><div class="k">防御</div><div class="v">{{ light_cone.def or "—" }}</div></div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-block">
+    <div class="eb-icon"></div>
+    <div class="eb-text">{{ t("empty.no_light_cone") if t is defined and t else "未装备光锥" }}</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-title">{{ t("section.relics") if t is defined and t else "遗器" }}</div>
+  {% set relic_list = relics if (relics is defined and relics) else [] %}
+  {% if relic_list %}
+    {% if relic_sets %}
+    <div class="set-chips">
+      {% for s in relic_sets %}<span class="chip">{{ s.name }}{% if s.count %} · {{ s.count }} 件套{% endif %}</span>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="relic-grid">
+      {% for r in relic_list[:6] %}
+      <div class="relic">
+        <div class="r-top">
+          <div class="r-icon">{% if r.icon_uri %}<img src="{{ r.icon_uri }}" alt="" onerror="this.style.visibility='hidden'">{% endif %}</div>
+          <div class="r-names">
+            <div class="r-part">{{ r.part|default("遗器") }}</div>
+            <div class="r-set">{{ r.set_name|default("") }}</div>
+          </div>
+        </div>
+        {% if r.level is defined and r.level is not none %}<div class="r-badge">+{{ r.level }}</div>{% endif %}
+        {% if r.grade %}<div class="grade {{ r.grade|lower }}">{{ r.grade }}</div>{% endif %}
+        {% set main_text = r.main_label|default("") %}
+        <div class="r-main">
+          {% if r.main_icon_uri %}<img src="{{ r.main_icon_uri }}" alt="" onerror="this.style.visibility='hidden'">{% endif %}
+          <span>{% if main_text %}{{ main_text }}{% if r.main_value %} {{ r.main_value }}{% endif %}{% else %}{{ r.main_stat|default("-") }}{% endif %}</span>
+        </div>
+        <div class="r-subs">
+          {% for sub in (r.sub_stats or [])[:4] %}
+            {% if sub is mapping %}
+              {% set sub_text = sub.text %}{% set sub_active = sub.active %}
+            {% else %}
+              {% set sub_text = sub %}{% set sub_active = false %}
+            {% endif %}
+          <div class="affix {% if sub_active %}active{% endif %}">{{ sub_text }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+  <div class="empty-block">
+    <div class="eb-icon"></div>
+    <div class="eb-text">{{ t("empty.no_relics") if t is defined and t else "暂无遗器数据" }}<br>角色在米游社「角色展示」中放出遗器后即可评分</div>
+  </div>
+  {% endif %}
+</div>
+
+{% if not relic_list %}
+<div class="section">
+  <div class="empty-block">
+    <div class="eb-icon"></div>
+    <div class="eb-text"><b>如何补齐数据</b><br>在米游社 App「我的 → 我的角色 → 角色展示」中展示该角色后，即可读取练度、遗器与光锥信息；当前未取到装备数据。</div>
+  </div>
+</div>
+{% endif %}
+
+{# 旧形兼容：无 §2 stats 键时结论仍落底部条；新形结论已在身份区小结块内 #}
+{% if conclusion and stats is not defined %}
+<div class="section">
+  <div class="verdict">{{ conclusion }}</div>
+</div>
+{% endif %}
+{% endblock %}
